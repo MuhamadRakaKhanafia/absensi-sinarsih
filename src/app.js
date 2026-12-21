@@ -9,7 +9,21 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
+io.use((socket, next) => {
+  try {
+    const m = /(?:^|;\s*)token=([^;]+)/.exec(socket.handshake.headers.cookie || '');
+    const u = jwt.verify(decodeURIComponent(m[1]), process.env.JWT_SECRET);
+    if (u.role !== 'admin') return next(new Error('forbidden'));
+    socket.join('admin');
+    next();
+  } catch {
+    next(new Error('unauthorized'));
+  }
+});
+
 const { auth, role } = require('./middleware/auth');
+
+const jwt = require('jsonwebtoken');
 
 app.use(require('./routes/auth'));
 app.get('/dashboard', auth, (req, res) => res.json(req.user));
@@ -17,6 +31,8 @@ app.get('/admin-test', auth, role('admin', 'subadmin'), (_req, res) => res.send(
 
 app.use(require('./routes/absen'));
 app.get('/dashboard', auth, (req, res) => res.render('dashboard', { user: req.user }));
+
+app.use(require('./routes/laporan'));
 
 app.set('view engine', 'ejs');
 app.set('views', 'views');

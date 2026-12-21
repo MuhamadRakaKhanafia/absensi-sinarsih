@@ -32,7 +32,7 @@ exports.kirim = async (req, res) => {
 
   try {
     const a = await s.catatAbsen(req.user.id, p.data.lat, p.data.lng);
-    req.app.get('io').emit('absen:baru', {
+    req.app.get('io').to('admin').emit('absen:baru', {
       nama: req.user.nama, role: req.user.role, jam: a.jamMasuk, status: a.status,
     });
     res.render('absen-ok', { status: a.status, waktu: s.waktuWib(a.jamMasuk) });
