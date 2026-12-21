@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Absen</title></head>
+<body>
+  <h1>Absen</h1>
+  <p>Role: <%= user.role %></p>
+  <p>Nama: <%= user.nama %></p>
+  <p><%= waktu.hari %>, <%= waktu.tanggal %>, <%= waktu.jam %> WIB</p>
+  <% if (sudah) { %>
+    <p>Sudah absen hari ini (<%= sudah.status %>).</p>
+  <% } else { %>
+    <form method="post" action="/absen">
+      <input type="hidden" name="t" value="<%= t %>">
+      <input type="hidden" name="lat" id="lat">
+      <input type="hidden" name="lng" id="lng">
+      <p id="lok">Mengambil lokasi...</p>
+      <button id="b" disabled>Absen Sekarang</button>
+    </form>
+    <script src="/absen.js"></script>
+  <% } %>
+</body></html>

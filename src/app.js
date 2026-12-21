@@ -15,6 +15,9 @@ app.use(require('./routes/auth'));
 app.get('/dashboard', auth, (req, res) => res.json(req.user));
 app.get('/admin-test', auth, role('admin', 'subadmin'), (_req, res) => res.send('ok'));
 
+app.use(require('./routes/absen'));
+app.get('/dashboard', auth, (req, res) => res.render('dashboard', { user: req.user }));
+
 app.set('view engine', 'ejs');
 app.set('views', 'views');
 app.set('io', io);
