@@ -45,5 +45,8 @@ app.use(express.static('public'));
 
 app.get('/health', (_req, res) => res.json({ ok: true }));
 
+app.use(require('./routes/gaji'));
+require('./cron');
+
 server.listen(process.env.PORT, () =>
   console.log(`Jalan di :${process.env.PORT}`));
