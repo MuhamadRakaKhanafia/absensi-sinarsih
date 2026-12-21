@@ -23,7 +23,8 @@ exports.login = async (req, res) => {
     secure: process.env.NODE_ENV === 'production',
     maxAge: 8 * 3600 * 1000,
   });
-  res.redirect('/dashboard');
+  const tujuan = /^\/[^/\\]/.test(req.body.next || '') ? req.body.next : '/dashboard';
+res.redirect(tujuan);
 };
 
 exports.logout = (_req, res) => {

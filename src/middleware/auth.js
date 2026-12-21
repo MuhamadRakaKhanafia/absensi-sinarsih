@@ -5,7 +5,7 @@ exports.auth = (req, res, next) => {
     req.user = jwt.verify(req.cookies.token, process.env.JWT_SECRET);
     next();
   } catch {
-    res.redirect('/login');
+   res.redirect('/login?next=' + encodeURIComponent(req.originalUrl));
   }
 };
 
