@@ -9,6 +9,12 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
+const { auth, role } = require('./middleware/auth');
+
+app.use(require('./routes/auth'));
+app.get('/dashboard', auth, (req, res) => res.json(req.user));
+app.get('/admin-test', auth, role('admin', 'subadmin'), (_req, res) => res.send('ok'));
+
 app.set('view engine', 'ejs');
 app.set('views', 'views');
 app.set('io', io);

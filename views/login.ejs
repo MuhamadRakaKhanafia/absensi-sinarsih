@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Login</title></head>
+<body>
+  <h1>Login Absensi</h1>
+  <% if (error) { %><p style="color:red"><%= error %></p><% } %>
+  <form method="post" action="/login">
+    <input name="username" placeholder="Username" required><br>
+    <input name="password" type="password" placeholder="Password" required><br>
+    <button>Masuk</button>
+  </form>
+</body>
+</html>
