@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard</title></head>
 <body>
   <h1>Halo, <%= user.nama %> (<%= user.role %>)</h1>
-  <% if (user.role === 'admin') { %><p><a href="/admin/qr">QR absen hari ini</a></p><% } %>
+  <% if (user.role === 'admin') <p><a href="/admin/absensi">Absensi harian</a></p> { %><p><a href="/admin/qr">QR absen hari ini</a></p><% } %>
   <% if (user.role === 'karyawan') { %><p>Scan QR di kantor untuk absen.</p><% } %>
   <form method="post" action="/logout"><button>Keluar</button></form>
 </body></html>
