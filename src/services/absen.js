@@ -41,14 +41,15 @@ const catatAbsen = async (userId, lat, lng) => {
     throw new AbsenError(`Absen hanya dibuka pukul ${jamBuka} - ${jamTutup} WIB.`);
   const status = 'hadir';
 
-  try {
-    return await prisma.attendance.create({
-      data: { userId, tanggal: new Date(tanggalWib(now)), jamMasuk: now, lat, lng, status },
-    });
-  } catch (e) {
-    if (e.code === 'P2002') throw new AbsenError('Sudah absen hari ini.');
-    throw e;
-  }
+  const tgl = new Date(tanggalWib(now));
+  const ada = await prisma.attendance.findUnique({ where: { userId_tanggal: { userId, tanggal: tgl } } });
+  if (ada && ada.status === 'hadir') throw new AbsenError('Sudah absen hari ini.');
+
+  return prisma.attendance.upsert({
+    where: { userId_tanggal: { userId, tanggal: tgl } },
+    update: { jamMasuk: now, lat, lng, status },
+    create: { userId, tanggal: tgl, jamMasuk: now, lat, lng, status },
+  });
 };
 
 const catatAlfaHariIni = async () => {

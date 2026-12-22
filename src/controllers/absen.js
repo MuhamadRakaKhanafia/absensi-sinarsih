@@ -10,7 +10,7 @@ const schema = z.object({
   lng: z.coerce.number().min(-180).max(180),
 });
 
-const gagal = (res, pesan) => res.status(400).render('absen-error', { pesan });
+const gagal = (res, pesan, t = '') => res.status(400).render('absen-error', { pesan, t });
 
 exports.qr = async (req, res) => {
   const base = process.env.BASE_URL || `${req.protocol}://${req.get('host')}`;
@@ -36,23 +36,23 @@ exports.form = async (req, res) => {
 
 exports.kirim = async (req, res) => {
   const p = schema.safeParse(req.body);
-  if (!p.success) return gagal(res, 'Data tidak valid. Pilih nama dan izinkan lokasi.');
+  if (!p.success) return gagal(res, 'Data tidak valid. Pilih nama dan izinkan lokasi.', String(req.body.t || ''));
   if (!s.tokenValid(p.data.t)) return gagal(res, 'QR tidak valid atau kedaluwarsa.');
 
   const u = await prisma.user.findFirst({
     where: { id: p.data.userId, role: 'karyawan', aktif: true },
     select: { id: true, nama: true, role: true, profesi: true },
   });
-  if (!u) return gagal(res, 'Karyawan tidak ditemukan atau tidak aktif.');
+  if (!u) return gagal(res, 'Karyawan tidak ditemukan atau tidak aktif.', p.data.t);
 
   try {
     const a = await s.catatAbsen(u.id, p.data.lat, p.data.lng);
     req.app.get('io').to('admin').emit('absen:baru', {
       nama: u.nama, role: u.role, profesi: u.profesi, jam: a.jamMasuk, status: a.status,
     });
-    res.render('absen-ok', { nama: u.nama, role: u.role, profesi: u.profesi, status: a.status, waktu: s.waktuWib(a.jamMasuk) });
+    res.render('absen-ok', { t: p.data.t, nama: u.nama, role: u.role, profesi: u.profesi, status: a.status, waktu: s.waktuWib(a.jamMasuk) });
   } catch (e) {
-    if (e instanceof s.AbsenError) return gagal(res, e.message);
+    if (e instanceof s.AbsenError) return gagal(res, e.message, p.data.t);
     throw e;
   }
 };

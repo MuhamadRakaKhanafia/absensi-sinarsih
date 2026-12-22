@@ -10,6 +10,5 @@
     <p>Status: <span class="badge badge-<%= status %>"><%= status %></span></p>
     <p>Waktu: <strong><%= waktu.hari %>, <%= waktu.tanggal %> &mdash; <%= waktu.jam %> WIB</strong></p>
   </div>
-  <div class="back-bar"><button type="button" id="btn-keluar" class="btn-secondary">&larr; Kembali</button></div>
-  <script src="/keluar.js"></script>
+  <div class="back-bar"><a href="/absen?t=<%= encodeURIComponent(t) %>"><button type="button" class="btn-secondary">&larr; Kembali</button></a></div>
 </body></html>

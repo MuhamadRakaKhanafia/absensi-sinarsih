@@ -7,5 +7,5 @@
   <div class="card">
     <p><%= pesan %></p>
   </div>
-  <div class="back-bar"><button type="button" >&larr; Kembali</button></div>
+  <div class="back-bar"><a href="<%= t ? '/absen?t=' + encodeURIComponent(t) : '/' %>"><button type="button" class="btn-secondary">&larr; Kembali</button></a></div>
 </body></html>
