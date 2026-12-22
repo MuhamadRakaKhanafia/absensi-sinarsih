@@ -3,7 +3,8 @@ title: Absensi Sinarsih
 emoji: 🌍
 colorFrom: red
 colorTo: green
-sdk: static
+sdk: docker
+app_port: 7860
 pinned: false
 ---
 
