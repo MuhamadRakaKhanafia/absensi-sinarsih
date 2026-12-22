@@ -59,5 +59,6 @@ app.get('/health', (_req, res) => res.json({ ok: true }));
 
 require('./cron');
 
-server.listen(process.env.PORT, () =>
-  console.log(`Jalan di :${process.env.PORT}`));
+const port = process.env.PORT || 3000;
+server.listen(port, () =>
+  console.log(`Jalan di :${port}`));
