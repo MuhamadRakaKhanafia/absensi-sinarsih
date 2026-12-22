@@ -5,12 +5,24 @@
     <h1>Kelola Karyawan</h1>
   </div>
 
-  <h2>Tambah Karyawan</h2>
-  <form method="post" action="/admin/karyawan">
-    <input name="nama" placeholder="Nama lengkap" required minlength="2" maxlength="100">
-    <input name="profesi" placeholder="Profesi / Jabatan" maxlength="100">
-    <input name="gajiHarian" type="number" min="0" max="99999999" placeholder="Gaji harian (Rp)" required>
-    <button>Tambah</button>
+  <h2>Tambah / Edit Karyawan</h2>
+  <form id="form-karyawan" method="post" action="/admin/karyawan">
+    <select id="edit-id" hidden>
+      <option value="">-- Pilih Karyawan --</option>
+      <% karyawan.forEach(k => { %>
+        <option value="<%= k.id %>" data-nama="<%= k.nama %>" data-profesi="<%= k.profesi || '' %>" data-warna="<%= k.profesiWarna || '' %>" data-gaji="<%= Math.round(Number(k.gajiPokok) / 6) %>"><%= k.nama %></option>
+      <% }) %>
+    </select>
+    <input id="f-nama" name="nama" placeholder="Nama lengkap" required minlength="2" maxlength="100">
+    <input id="f-profesi" name="profesi" placeholder="Profesi / Jabatan" maxlength="100">
+    <select id="f-warna" name="profesiWarna">
+      <% warnaList.forEach(([val, label]) => { %>
+        <option value="<%= val %>"><%= label %></option>
+      <% }) %>
+    </select>
+    <input id="f-gaji" name="gajiHarian" type="number" min="0" max="99999999" placeholder="Gaji harian (Rp)" required>
+    <button id="btn-submit" type="submit">Tambah</button>
+    <button id="btn-edit" type="button" class="btn-secondary">Edit</button>
   </form>
 
   <table>
@@ -20,7 +32,7 @@
       <% karyawan.forEach(k => { %>
         <tr>
           <td><%= k.nama %></td>
-          <td><%= k.profesi || '-' %></td>
+          <td><% if (!k.profesi) { %>-<% } else { %><span class="badge badge-<%= k.profesiWarna || warnaProfesi(k.profesi) %>"><%= k.profesi %></span><% } %></td>
           <td>Rp <%= Math.round(Number(k.gajiPokok) / 6).toLocaleString('id-ID') %></td>
           <td>6 hari</td>
           <td><strong>Rp <%= Number(k.gajiPokok).toLocaleString('id-ID') %></strong></td>
@@ -42,4 +54,5 @@
     </tbody>
   </table>
   <div class="back-bar"><a href="/dashboard"><button type="button" class="btn-secondary">&larr; Kembali</button></a></div>
+  <script src="/admin-karyawan.js"></script>
 </body></html>

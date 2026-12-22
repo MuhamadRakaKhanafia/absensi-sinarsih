@@ -50,4 +50,44 @@ const hitungMinggu = async (mulai) => {
   }
 };
 
-module.exports = { geser, senin, mingguLalu, mingguIni, hitungMinggu, persen };
+const hitungRentang = async (dari, sampai) => {
+  await catatAlfaHariIni();
+  const hariIni = tanggalWib();
+  const [users, absen] = await Promise.all([
+    prisma.user.findMany({ where: { role: 'karyawan', aktif: true }, orderBy: { nama: 'asc' } }),
+    prisma.attendance.findMany({ where: { tanggal: { gte: new Date(dari), lte: new Date(sampai) } } }),
+  ]);
+
+  const hariKerja = [];
+  let cur = new Date(dari + 'T00:00:00Z');
+  const end = new Date(sampai + 'T00:00:00Z');
+  while (cur <= end && hariKerja.length < 31) {
+    if (cur.getUTCDay() !== 0) hariKerja.push(cur.toISOString().slice(0, 10));
+    cur = new Date(cur.getTime() + 86400000);
+  }
+  const hariLampau = hariKerja.filter((d) => d < hariIni);
+
+  return users.map((u) => {
+    const mine = absen.filter((a) => a.userId === u.id);
+    const hadir = new Set(mine.filter((a) => a.status === 'hadir').map((a) => a.tanggal.toISOString().slice(0, 10)));
+    const alfaTercatat = new Set(mine.filter((a) => a.status === 'alfa').map((a) => a.tanggal.toISOString().slice(0, 10)));
+    const mulaiKerja = tanggalWib(u.createdAt);
+    const alfaLampau = hariLampau.filter((d) => d >= mulaiKerja && !hadir.has(d) && !alfaTercatat.has(d)).length;
+    const alfa = alfaTercatat.size + alfaLampau;
+    const gaji = Number(u.gajiPokok);
+    const potongan = Math.min(gaji, Math.round((gaji * alfa) / 6));
+    return {
+      userId: u.id,
+      nama: u.nama,
+      profesi: u.profesi || '-',
+      profesiWarna: u.profesiWarna || '',
+      gajiPokok: gaji,
+      perHari: Math.round(gaji / 6),
+      alfa,
+      potongan,
+      gajiBersih: gaji - potongan,
+    };
+  });
+};
+
+module.exports = { geser, senin, mingguLalu, mingguIni, hitungMinggu, hitungRentang, persen };

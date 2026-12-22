@@ -37,19 +37,19 @@ exports.ekspor = async (req, res) => {
     { header: 'Status', key: 'status', width: 10 },
     { header: 'Lokasi (lat, lng)', key: 'lokasi', width: 28 },
   ];
-  rows.forEach((r, i) =>
+  rows.forEach((r, i) => {
     ws.addRow({
       no: i + 1,
-      nama: r.user.nama,
-      profesi: r.user.profesi || '-',
-      role: r.user.role,
-      hari: l.hari(r.tanggal),
-      tanggal: l.tanggal(r.tanggal),
-      jam: l.jam(r.jamMasuk),
+      nama: r.nama,
+      profesi: r.profesi,
+      role: r.role,
+      hari: r.hari,
+      tanggal: r.tanggal,
+      jam: r.jam,
       status: r.status,
-      lokasi: r.status === 'alfa' ? '-' : `${r.lat}, ${r.lng}`,
-    })
-  );
+      lokasi: r.status === 'hadir' ? `${r.lat}, ${r.lng}` : '-',
+    });
+  });
 
   const h = ws.getRow(1);
   h.font = { bold: true, color: { argb: 'FFFFFFFF' } };

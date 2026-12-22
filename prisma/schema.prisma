@@ -29,9 +29,10 @@ model User {
   nama       String
   username   String       @unique
   password   String
-  role       Role
-  profesi    String       @default("")
-  gajiPokok  Decimal      @default(0) @db.Decimal(12, 2)
+  role         Role
+  profesi      String       @default("")
+  profesiWarna String       @default("")
+  gajiPokok    Decimal      @default(0) @db.Decimal(12, 2)
   aktif      Boolean      @default(true)
   createdAt  DateTime     @default(now())
   absensi    Attendance[]
