@@ -1,10 +1,12 @@
 const ExcelJS = require('exceljs');
 const prisma = require('../db');
 const l = require('../services/laporan');
+const { catatAlfaHariIni } = require('../services/absen');
 
 exports.halaman = async (req, res) => {
   const f = l.parse(req.query);
   if (!f) return res.status(400).send('Filter tidak valid');
+  await catatAlfaHariIni();
   const [rows, karyawan] = await Promise.all([
     l.cari(f),
     prisma.user.findMany({
@@ -19,6 +21,7 @@ exports.halaman = async (req, res) => {
 exports.ekspor = async (req, res) => {
   const f = l.parse(req.query);
   if (!f) return res.status(400).send('Filter tidak valid');
+  await catatAlfaHariIni();
   const rows = await l.cari(f);
 
   const wb = new ExcelJS.Workbook();
@@ -26,6 +29,7 @@ exports.ekspor = async (req, res) => {
   ws.columns = [
     { header: 'No', key: 'no', width: 6 },
     { header: 'Nama', key: 'nama', width: 24 },
+    { header: 'Profesi', key: 'profesi', width: 18 },
     { header: 'Role', key: 'role', width: 12 },
     { header: 'Hari', key: 'hari', width: 12 },
     { header: 'Tanggal', key: 'tanggal', width: 14 },
@@ -37,12 +41,13 @@ exports.ekspor = async (req, res) => {
     ws.addRow({
       no: i + 1,
       nama: r.user.nama,
+      profesi: r.user.profesi || '-',
       role: r.user.role,
       hari: l.hari(r.tanggal),
       tanggal: l.tanggal(r.tanggal),
       jam: l.jam(r.jamMasuk),
       status: r.status,
-      lokasi: `${r.lat}, ${r.lng}`,
+      lokasi: r.status === 'alfa' ? '-' : `${r.lat}, ${r.lng}`,
     })
   );
 
@@ -51,7 +56,7 @@ exports.ekspor = async (req, res) => {
   h.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F4E78' } };
   h.alignment = { horizontal: 'center' };
   ws.views = [{ state: 'frozen', ySplit: 1 }];
-  ws.autoFilter = { from: 'A1', to: 'H1' };
+  ws.autoFilter = { from: 'A1', to: 'I1' };
   const tipis = { style: 'thin' };
   ws.eachRow((row) =>
     row.eachCell((c) => { c.border = { top: tipis, left: tipis, bottom: tipis, right: tipis }; })

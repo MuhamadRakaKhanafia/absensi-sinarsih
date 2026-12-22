@@ -1,20 +1,29 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Absen</title></head>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Absen Karyawan</title><link rel="stylesheet" href="/style.css"></head>
 <body>
-  <h1>Absen</h1>
-  <p>Role: <%= user.role %></p>
-  <p>Nama: <%= user.nama %></p>
-  <p><%= waktu.hari %>, <%= waktu.tanggal %>, <%= waktu.jam %> WIB</p>
-  <% if (sudah) { %>
-    <p>Sudah absen hari ini (<%= sudah.status %>).</p>
-  <% } else { %>
-    <form method="post" action="/absen">
-      <input type="hidden" name="t" value="<%= t %>">
-      <input type="hidden" name="lat" id="lat">
-      <input type="hidden" name="lng" id="lng">
-      <p id="lok">Mengambil lokasi...</p>
-      <button id="b" disabled>Absen Sekarang</button>
-    </form>
-    <script src="/absen.js"></script>
-  <% } %>
+  <div class="topbar">
+    <h1>Absen Karyawan</h1>
+  </div>
+  <div class="meta-box">
+    <span class="badge badge-role">karyawan</span>
+    <p>Waktu: <strong><%= waktu.hari %>, <%= waktu.tanggal %> &mdash; <%= waktu.jam %> WIB</strong></p>
+  </div>
+  <div id="msg" role="alert" style="display:none;color:#b91c1c;background:#fee2e2;padding:10px;border-radius:4px;margin:8px 0;font-weight:600;border-left:4px solid #b91c1c;"></div>
+  <form id="f" class="form-stack" method="post" action="/absen" data-lat="<%= kantor.lat %>" data-lng="<%= kantor.lng %>" data-radius="<%= kantor.radius %>">
+    <input type="hidden" name="t" value="<%= t %>">
+    <input type="hidden" name="lat" id="lat">
+    <input type="hidden" name="lng" id="lng">
+    <label for="userId">Nama Karyawan</label>
+    <select name="userId" id="userId" required>
+      <option value="">-- Pilih Nama --</option>
+      <% karyawan.forEach(k => { %>
+        <option value="<%= k.id %>" data-profesi="<%= k.profesi || '' %>"><%= k.nama %></option>
+      <% }) %>
+    </select>
+    <p>Profesi: <strong id="profesi">-</strong></p>
+    <p>Lokasi: <strong>PT. Sinarsih Mukti &mdash; Bandung, Kec. Tegal Sel., Kota Tegal, Jawa Tengah 52136</strong></p>
+    <p id="lok">Mengambil lokasi...</p>
+    <button id="b" disabled>Absen Sekarang</button>
+  </form>
+  <script src="/absen.js"></script>
 </body></html>

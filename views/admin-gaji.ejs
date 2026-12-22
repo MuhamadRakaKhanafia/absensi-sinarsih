@@ -1,57 +1,43 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gaji</title></head>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gaji Mingguan</title><link rel="stylesheet" href="/style.css"></head>
 <body>
-  <h1>Gaji Mingguan</h1>
-  <p><a href="/dashboard">Kembali</a></p>
-
-  <h2>Aturan potongan (persen per kejadian)</h2>
-  <ul>
-    <% if (!rules.length) { %><li>Belum ada aturan. Potongan = 0.</li><% } %>
-    <% rules.forEach(r => { %>
-      <li><%= r.jenis %>: <%= r.persen %>% &mdash;
-        <%= r.userId ? 'individu: ' + (nama[r.userId] || r.userId) : (r.role ? 'role: ' + r.role : 'default') %></li>
-    <% }) %>
-  </ul>
-  <form method="post" action="/admin/gaji/aturan">
-    <select name="jenis"><option>telat</option><option>alfa</option></select>
-    <input name="persen" type="number" step="0.01" min="0" max="100" placeholder="%" required>
-    <select name="role"><option value="">Default semua</option><option value="karyawan">Role karyawan</option></select>
-    <select name="userId">
-      <option value="">Tanpa individu</option>
-      <% karyawan.forEach(k => { %><option value="<%= k.id %>"><%= k.nama %></option><% }) %>
-    </select>
-    <button>Simpan aturan</button>
-  </form>
+  <div class="topbar">
+    <h1>Gaji Mingguan</h1>
+  </div>
 
   <h2>Minggu <%= m %> s/d <%= selesai %></h2>
   <form method="get" action="/admin/gaji">
     <input type="date" name="minggu" value="<%= m %>"><button>Lihat</button>
-  </form>
-  <form method="post" action="/admin/gaji/hitung">
-    <input type="hidden" name="minggu" value="<%= m %>"><button>Hitung ulang minggu ini</button>
+    <button type="submit" formaction="/admin/gaji/export">Ekspor Excel</button>
   </form>
 
-  <table border="1" cellpadding="4">
-    <thead><tr><th>Nama</th><th>Gaji pokok</th><th>Telat</th><th>Alfa</th><th>Potongan</th><th>Gaji bersih</th><th>Override</th></tr></thead>
+  <table>
+    <thead><tr><th>Nama</th><th>Gaji mingguan (Rp)</th><th>Alfa (hari)</th><th>Potongan / hari</th><th>Total potongan</th><th>Gaji bersih</th></tr></thead>
     <tbody>
-      <% if (!rows.length) { %><tr><td colspan="7">Belum dihitung.</td></tr><% } %>
+      <% if (!rows.length) { %><tr><td colspan="6">Belum ada data karyawan.</td></tr><% } %>
       <% rows.forEach(r => { %>
         <tr>
           <td><%= r.user.nama %></td>
-          <td><%= Number(r.gajiPokok).toLocaleString('id-ID') %></td>
-          <td><%= r.telat %></td>
+          <td>Rp <%= Number(r.gajiPokok).toLocaleString('id-ID') %></td>
           <td><%= r.alfa %></td>
-          <td><%= Number(r.potongan).toLocaleString('id-ID') %><%= r.manual ? ' (manual)' : '' %></td>
-          <td><%= Number(r.gajiBersih).toLocaleString('id-ID') %></td>
-          <td>
-            <form method="post" action="/admin/gaji/<%= r.id %>/override">
-              <input name="potongan" type="number" min="0" placeholder="Rp" required>
-              <input name="alasan" placeholder="Alasan" required minlength="3">
-              <button>Simpan</button>
-            </form>
-          </td>
+          <td>Rp <%= Math.round(Number(r.gajiPokok) / 6).toLocaleString('id-ID') %></td>
+          <td>Rp <%= Number(r.potongan).toLocaleString('id-ID') %></td>
+          <td>Rp <%= Number(r.gajiBersih).toLocaleString('id-ID') %></td>
         </tr>
       <% }) %>
     </tbody>
+    <% if (rows.length) { %>
+      <tfoot>
+        <tr style="font-weight:700;background:#f8fafc;">
+          <td>Total</td>
+          <td>Rp <%= total.pokok.toLocaleString('id-ID') %></td>
+          <td>-</td>
+          <td>-</td>
+          <td>Rp <%= total.potongan.toLocaleString('id-ID') %></td>
+          <td>Rp <%= total.bersih.toLocaleString('id-ID') %></td>
+        </tr>
+      </tfoot>
+    <% } %>
   </table>
+  <div class="back-bar"><a href="/dashboard"><button type="button" class="btn-secondary">&larr; Kembali</button></a></div>
 </body></html>

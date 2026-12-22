@@ -25,7 +25,7 @@ const cari = (f) =>
       ...(f.userId && { userId: f.userId }),
       ...(f.status && { status: f.status }),
     },
-    include: { user: { select: { nama: true, role: true } } },
+    include: { user: { select: { nama: true, role: true, profesi: true } } },
     orderBy: [{ tanggal: 'desc' }, { jamMasuk: 'desc' }],
     take: 5000,
   });
