@@ -10,6 +10,7 @@ const { auth, role } = require('./middleware/auth');
 const absenSvc = require('./services/absen');
 
 const app = express();
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 const io = new Server(server);
 
@@ -29,6 +30,7 @@ app.set('view engine', 'ejs');
 app.set('views', 'views');
 app.set('io', io);
 app.use(helmet());
+app.use((_req, res, next) => { res.setHeader('X-Robots-Tag', 'noindex, nofollow'); next(); });
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());

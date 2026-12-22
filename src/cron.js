@@ -9,7 +9,7 @@ cron.schedule(
 );
 
 cron.schedule(
-  '1 9 * * 1-6',
+  '1 17 * * 1-6',
   () => catatAlfaHariIni().catch((e) => console.error('Cron alfa gagal:', e)),
   { timezone: 'Asia/Jakarta' }
 );

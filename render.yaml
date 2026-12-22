@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: absensi-sinarsih
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npx prisma migrate deploy && npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        value: 8232882496ccfcad1ab8c504186fb9c699e380e30c961520320f1f33c529efcc
+      - key: BASE_URL
+        sync: false
+      - key: OFFICE_LAT
+        value: "-6.895300"
+      - key: OFFICE_LNG
+        value: "109.116400"
+      - key: OFFICE_RADIUS_M
+        value: "100"
+      - key: JAM_MASUK
+        value: "08:00"
+      - key: JAM_TUTUP
+        value: "17:00"

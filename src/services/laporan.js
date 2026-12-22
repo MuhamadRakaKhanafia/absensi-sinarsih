@@ -28,7 +28,7 @@ const belumDilalui = (tglStr) => {
   if (tglStr > hariIni) return true;
   if (tglStr === hariIni) {
     const jamNow = now.toLocaleTimeString('sv-SE', { timeZone: 'Asia/Jakarta' }).slice(0, 5);
-    return jamNow <= (process.env.JAM_TUTUP || '09:00');
+    return jamNow <= (process.env.JAM_TUTUP || '17:00');
   }
   return false;
 };

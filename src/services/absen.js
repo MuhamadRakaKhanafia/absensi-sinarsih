@@ -36,7 +36,7 @@ const catatAbsen = async (userId, lat, lng) => {
   const now = new Date();
   const jam = now.toLocaleTimeString('sv-SE', { timeZone: TZ }).slice(0, 5);
   const jamBuka = process.env.JAM_MASUK || '08:00';
-  const jamTutup = process.env.JAM_TUTUP || '09:00';
+  const jamTutup = process.env.JAM_TUTUP || '17:00';
   if (jam < jamBuka || jam > jamTutup)
     throw new AbsenError(`Absen hanya dibuka pukul ${jamBuka} - ${jamTutup} WIB.`);
   const status = 'hadir';
@@ -57,7 +57,7 @@ const catatAlfaHariIni = async () => {
   const dow = new Date(hariIni + 'T00:00:00Z').getUTCDay();
   if (dow === 0) return;
   const jam = now.toLocaleTimeString('sv-SE', { timeZone: TZ }).slice(0, 5);
-  const jamTutup = process.env.JAM_TUTUP || '09:00';
+  const jamTutup = process.env.JAM_TUTUP || '17:00';
   if (jam <= jamTutup) return;
 
   const tgl = new Date(hariIni);
