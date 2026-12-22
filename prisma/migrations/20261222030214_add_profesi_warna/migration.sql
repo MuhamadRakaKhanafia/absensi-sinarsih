@@ -1,2 +1,2 @@
 -- AlterTable
-ALTER TABLE `user` ADD COLUMN `profesiWarna` VARCHAR(191) NOT NULL DEFAULT '';
+ALTER TABLE `User` ADD COLUMN `profesiWarna` VARCHAR(191) NOT NULL DEFAULT '';
