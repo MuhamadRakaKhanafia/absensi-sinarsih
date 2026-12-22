@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Absensi PT. Sinarsih Mukti</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+  <div class="topbar">
+    <h1>PT. Sinarsih Mukti</h1>
+    <a href="/login"><button type="button">Login Admin / Administrasi</button></a>
+  </div>
+  <div class="card qr-card">
+    <p><strong>Karyawan:</strong> Scan QR di bawah ini untuk absen (<%= tanggal %>).</p>
+    <img src="<%= img %>" alt="QR Absen <%= tanggal %>">
+    <p><a href="<%= url %>"><button type="button">Buka Form Absen</button></a></p>
+  </div>
+</body></html>

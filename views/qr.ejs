@@ -1,8 +1,13 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QR Absen</title></head>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QR Absen</title><link rel="stylesheet" href="/style.css"></head>
 <body>
-  <h1>QR Absen <%= tanggal %></h1>
-  <img src="<%= img %>" alt="QR absen">
-  <p><%= url %></p>
-  <p>QR berganti otomatis tiap hari (WIB).</p>
+  <div class="topbar">
+    <h1>QR Absen Permanen</h1>
+  </div>
+  <div class="card qr-card">
+    <img src="<%= img %>" alt="QR absen">
+    <p class="qr-url"><%= url %></p>
+    <p>QR permanen, siap dicetak dan ditempel di kantor.</p>
+  </div>
+  <div class="back-bar"><a href="/dashboard"><button type="button" class="btn-secondary">&larr; Kembali</button></a></div>
 </body></html>

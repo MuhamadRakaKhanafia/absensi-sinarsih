@@ -1,7 +1,15 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Berhasil</title></head>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Absen Berhasil</title><link rel="stylesheet" href="/style.css"></head>
 <body>
-  <h1>Absen berhasil</h1>
-  <p>Status: <%= status %></p>
-  <p><%= waktu.hari %>, <%= waktu.tanggal %>, <%= waktu.jam %> WIB</p>
+  <div class="topbar">
+    <h1>Absen Berhasil</h1>
+  </div>
+  <div class="card">
+    <p>Nama: <strong><%= nama %></strong> <span class="badge badge-role"><%= role %></span></p>
+    <p>Profesi: <strong><%= profesi || '-' %></strong></p>
+    <p>Status: <span class="badge badge-<%= status %>"><%= status %></span></p>
+    <p>Waktu: <strong><%= waktu.hari %>, <%= waktu.tanggal %> &mdash; <%= waktu.jam %> WIB</strong></p>
+  </div>
+  <div class="back-bar"><button type="button" id="btn-keluar" class="btn-secondary">&larr; Kembali</button></div>
+  <script src="/keluar.js"></script>
 </body></html>

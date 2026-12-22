@@ -1,5 +1,5 @@
 const bcrypt = require('bcryptjs');
-const prisma = require('../src/db');
+const prisma = require('../../src/db');
 
 (async () => {
   const password = await bcrypt.hash('Ganti123!', 10);

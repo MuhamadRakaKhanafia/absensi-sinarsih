@@ -1,8 +1,21 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard</title></head>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard</title><link rel="stylesheet" href="/style.css"></head>
 <body>
-  <h1>Halo, <%= user.nama %> (<%= user.role %>)</h1>
-  <% if (user.role === 'admin') <p><a href="/admin/absensi">Absensi harian</a></p> { %><p><a href="/admin/qr">QR absen hari ini</a></p><% } <p><a href="/admin/gaji">Gaji mingguan</a></p> %>
-  <% if (user.role === 'karyawan') { %><p>Scan QR di kantor untuk absen.</p><% } %>
-  <form method="post" action="/logout"><button>Keluar</button></form>
+  <div class="topbar">
+    <h1>Dashboard <span class="badge badge-role"><%= user.role %></span></h1>
+    <div class="topbar-actions">
+      <span><%= user.nama %></span>
+      <form class="inline-form" method="post" action="/logout"><button class="btn-secondary">Keluar</button></form>
+    </div>
+  </div>
+  <div class="nav-grid">
+    <% if (user.role === 'admin') { %>
+      <a class="nav-tile" href="/admin/qr">QR Absen Permanen</a>
+      <a class="nav-tile" href="/admin/karyawan">Kelola Karyawan</a>
+    <% } %>
+    <% if (user.role === 'admin' || user.role === 'subadmin') { %>
+      <a class="nav-tile" href="/admin/absensi">Absensi Harian (Live)</a>
+      <a class="nav-tile" href="/admin/gaji">Gaji Mingguan</a>
+    <% } %>
+  </div>
 </body></html>

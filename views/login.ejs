@@ -1,14 +1,22 @@
 <!doctype html>
 <html lang="id">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Login</title></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Login</title><link rel="stylesheet" href="/style.css"></head>
 <body>
-  <h1>Login Absensi</h1>
-  <% if (error) { %><p style="color:red"><%= error %></p><% } %>
-  <form method="post" action="/login">
-    <input type="hidden" name="next" value="<%= locals.next || '' %>">
-    <input name="username" placeholder="Username" required><br>
-    <input name="password" type="password" placeholder="Password" required><br>
-    <button>Masuk</button>
-  </form>
+  <div class="topbar">
+    <h1>Login Admin / Administrasi</h1>
+  </div>
+  <div class="card">
+    <p>Khusus Admin &amp; Subadmin. Karyawan cukup scan QR tanpa login.</p>
+    <% if (error) { %><p style="color:#b91c1c;font-weight:700;"><%= error %></p><% } %>
+    <form class="form-stack" method="post" action="/login">
+      <input type="hidden" name="next" value="<%= locals.next || '' %>">
+      <label for="username">Username</label>
+      <input id="username" name="username" placeholder="Username" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" placeholder="Password" required>
+      <button>Masuk</button>
+    </form>
+  </div>
+  <div class="back-bar"><a href="/"><button type="button" class="btn-secondary">&larr; Kembali</button></a></div>
 </body>
 </html>

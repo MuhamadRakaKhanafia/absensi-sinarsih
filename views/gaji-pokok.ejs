@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gaji Pokok</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+  <div class="topbar">
+    <h1>Gaji Pokok (per Minggu)</h1>
+    <div class="topbar-actions">
+      <a href="/admin/gaji">Gaji Mingguan</a>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>Nama</th><th>Gaji pokok (Rp)</th><th>Ubah</th></tr></thead>
+    <tbody>
+      <% if (!karyawan.length) { %><tr><td colspan="3">Belum ada karyawan.</td></tr><% } %>
+      <% karyawan.forEach(k => { %>
+        <tr>
+          <td><%= k.nama %></td>
+          <td><%= Number(k.gajiPokok).toLocaleString('id-ID') %></td>
+          <td>
+            <form method="post" action="/admin/gaji-pokok/<%= k.id %>">
+              <input name="gaji" type="number" min="0" max="999999999" value="<%= Number(k.gajiPokok) %>" required>
+              <button>Simpan</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <div class="back-bar"><a href="/dashboard"><button type="button" class="btn-secondary">&larr; Kembali</button></a></div>
+</body></html>

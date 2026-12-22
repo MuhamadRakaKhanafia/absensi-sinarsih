@@ -1,8 +1,12 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Absensi</title></head>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Absensi</title><link rel="stylesheet" href="/style.css"></head>
 <body>
-  <h1>Absensi</h1>
-  <p><a href="/dashboard">Kembali</a></p>
+  <div class="topbar">
+    <h1>Absensi Harian</h1>
+    <div class="topbar-actions">
+      <span id="live">Live: menyambung...</span>
+    </div>
+  </div>
   <form method="get" action="/admin/absensi">
     Dari <input type="date" name="dari" value="<%= f.dari %>">
     Sampai <input type="date" name="sampai" value="<%= f.sampai %>">
@@ -14,30 +18,31 @@
     </select>
     <select name="status">
       <option value="">Semua status</option>
-      <% ['hadir','telat','alfa'].forEach(s => { %>
+      <% ['hadir','alfa'].forEach(s => { %>
         <option value="<%= s %>" <%= f.status === s ? 'selected' : '' %>><%= s %></option>
       <% }) %>
     </select>
     <button>Filter</button>
     <button type="submit" formaction="/admin/absensi/export">Ekspor Excel</button>
   </form>
-  <p id="live">Live: menyambung...</p>
-  <table border="1" cellpadding="4">
-    <thead><tr><th>Nama</th><th>Role</th><th>Tanggal</th><th>Jam (WIB)</th><th>Status</th><th>Lokasi</th></tr></thead>
+  <table>
+    <thead><tr><th>Nama</th><th>Profesi</th><th>Role</th><th>Tanggal</th><th>Jam (WIB)</th><th>Status</th><th>Lokasi</th></tr></thead>
     <tbody id="rows">
-      <% if (!rows.length) { %><tr><td colspan="6">Belum ada data.</td></tr><% } %>
+      <% if (!rows.length) { %><tr><td colspan="7">Belum ada data.</td></tr><% } %>
       <% rows.forEach(r => { %>
         <tr>
           <td><%= r.user.nama %></td>
+          <td><%= r.user.profesi || '-' %></td>
           <td><%= r.user.role %></td>
           <td><%= l.hari(r.tanggal) %>, <%= l.tanggal(r.tanggal) %></td>
           <td><%= l.jam(r.jamMasuk) %></td>
-          <td><%= r.status %></td>
-          <td><a href="https://www.google.com/maps?q=<%= r.lat %>,<%= r.lng %>" target="_blank" rel="noopener"><%= r.lat %>, <%= r.lng %></a></td>
+          <td><span class="badge badge-<%= r.status %>"><%= r.status %></span></td>
+          <td><% if (r.status === 'alfa') { %>-<% } else { %><a href="https://www.google.com/maps?q=<%= r.lat %>,<%= r.lng %>" target="_blank" rel="noopener"><%= r.lat %>, <%= r.lng %></a><% } %></td>
         </tr>
       <% }) %>
     </tbody>
   </table>
+  <div class="back-bar"><a href="/dashboard"><button type="button" class="btn-secondary">&larr; Kembali</button></a></div>
   <script src="/socket.io/socket.io.js"></script>
   <script src="/admin-absensi.js"></script>
 </body></html>

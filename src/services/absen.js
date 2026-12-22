@@ -13,7 +13,7 @@ const waktuWib = (d = new Date()) => ({
 });
 
 const tokenHariIni = () =>
-  crypto.createHmac('sha256', process.env.JWT_SECRET).update('qr:' + tanggalWib()).digest('hex').slice(0, 24);
+  crypto.createHmac('sha256', process.env.JWT_SECRET).update('qr:sinarsih-static').digest('hex').slice(0, 24);
 
 const tokenValid = (t) => {
   const a = Buffer.from(String(t));
@@ -31,11 +31,15 @@ const jarakM = (lat1, lng1, lat2, lng2) => {
 const catatAbsen = async (userId, lat, lng) => {
   const jarak = jarakM(lat, lng, +process.env.OFFICE_LAT, +process.env.OFFICE_LNG);
   if (jarak > +process.env.OFFICE_RADIUS_M)
-    throw new AbsenError(`Di luar radius kantor (${Math.round(jarak)} m).`);
+    throw new AbsenError(`Anda diluar lokasi PT Sinarsih Mukti (${Math.round(jarak)} m).`);
 
   const now = new Date();
   const jam = now.toLocaleTimeString('sv-SE', { timeZone: TZ }).slice(0, 5);
-  const status = jam > process.env.JAM_MASUK ? 'telat' : 'hadir';
+  const jamBuka = process.env.JAM_MASUK || '08:00';
+  const jamTutup = process.env.JAM_TUTUP || '09:00';
+  if (jam < jamBuka || jam > jamTutup)
+    throw new AbsenError(`Absen hanya dibuka pukul ${jamBuka} - ${jamTutup} WIB.`);
+  const status = 'hadir';
 
   try {
     return await prisma.attendance.create({
@@ -47,4 +51,32 @@ const catatAbsen = async (userId, lat, lng) => {
   }
 };
 
-module.exports = { AbsenError, tanggalWib, waktuWib, tokenHariIni, tokenValid, catatAbsen };
+const catatAlfaHariIni = async () => {
+  const now = new Date();
+  const hariIni = tanggalWib(now);
+  const dow = new Date(hariIni + 'T00:00:00Z').getUTCDay();
+  if (dow === 0) return;
+  const jam = now.toLocaleTimeString('sv-SE', { timeZone: TZ }).slice(0, 5);
+  const jamTutup = process.env.JAM_TUTUP || '09:00';
+  if (jam <= jamTutup) return;
+
+  const tgl = new Date(hariIni);
+  const [users, sudah] = await Promise.all([
+    prisma.user.findMany({ where: { role: 'karyawan', aktif: true }, select: { id: true, createdAt: true } }),
+    prisma.attendance.findMany({ where: { tanggal: tgl }, select: { userId: true } }),
+  ]);
+  const ada = new Set(sudah.map((a) => a.userId));
+  const data = users
+    .filter((u) => tanggalWib(u.createdAt) <= hariIni && !ada.has(u.id))
+    .map((u) => ({
+      userId: u.id,
+      tanggal: tgl,
+      jamMasuk: new Date(`${hariIni}T${jamTutup}:00+07:00`),
+      lat: 0,
+      lng: 0,
+      status: 'alfa',
+    }));
+  if (data.length) await prisma.attendance.createMany({ data, skipDuplicates: true });
+};
+
+module.exports = { AbsenError, tanggalWib, waktuWib, tokenHariIni, tokenValid, catatAbsen, catatAlfaHariIni };

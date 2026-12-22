@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kelola Karyawan</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+  <div class="topbar">
+    <h1>Kelola Karyawan</h1>
+  </div>
+
+  <h2>Tambah Karyawan</h2>
+  <form method="post" action="/admin/karyawan">
+    <input name="nama" placeholder="Nama lengkap" required minlength="2" maxlength="100">
+    <input name="profesi" placeholder="Profesi / Jabatan" maxlength="100">
+    <input name="gajiHarian" type="number" min="0" max="99999999" placeholder="Gaji harian (Rp)" required>
+    <button>Tambah</button>
+  </form>
+
+  <table>
+    <thead><tr><th>Nama</th><th>Profesi</th><th>Gaji Harian</th><th>Hari Kerja</th><th>Gaji Mingguan (6 Hari)</th><th>Status</th><th>Aksi</th></tr></thead>
+    <tbody>
+      <% if (!karyawan.length) { %><tr><td colspan="7">Belum ada karyawan.</td></tr><% } %>
+      <% karyawan.forEach(k => { %>
+        <tr>
+          <td><%= k.nama %></td>
+          <td><%= k.profesi || '-' %></td>
+          <td>Rp <%= Math.round(Number(k.gajiPokok) / 6).toLocaleString('id-ID') %></td>
+          <td>6 hari</td>
+          <td><strong>Rp <%= Number(k.gajiPokok).toLocaleString('id-ID') %></strong></td>
+          <td><%= k.aktif ? 'Aktif' : 'Nonaktif' %></td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <form method="post" action="/admin/karyawan/<%= k.id %>/status">
+                <button><%= k.aktif ? 'Nonaktifkan' : 'Aktifkan' %></button>
+              </form>
+              <% if (!k.aktif) { %>
+                <form method="post" action="/admin/karyawan/<%= k.id %>/hapus">
+                  <button class="btn-secondary" style="color:#b91c1c;border-color:#b91c1c;">Hapus</button>
+                </form>
+              <% } %>
+            </div>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <div class="back-bar"><a href="/dashboard"><button type="button" class="btn-secondary">&larr; Kembali</button></a></div>
+</body></html>

@@ -1,10 +1,11 @@
 const prisma = require('../db');
-const { tanggalWib } = require('./absen');
+const { tanggalWib, catatAlfaHariIni } = require('./absen');
 
 const geser = (s, n) =>
   new Date(new Date(s + 'T00:00:00Z').getTime() + n * 86400000).toISOString().slice(0, 10);
 const senin = (s) => geser(s, -((new Date(s + 'T00:00:00Z').getUTCDay() + 6) % 7));
 const mingguLalu = () => geser(senin(tanggalWib()), -7);
+const mingguIni = () => senin(tanggalWib());
 
 const persen = (u, jenis, rules) => {
   const r =
@@ -15,8 +16,9 @@ const persen = (u, jenis, rules) => {
 };
 
 const hitungMinggu = async (mulai) => {
+  await catatAlfaHariIni();
   const hariIni = tanggalWib();
-  const hariKerja = [0, 1, 2, 3, 4].map((i) => geser(mulai, i)).filter((d) => d < hariIni);
+  const hariLampau = [0, 1, 2, 3, 4, 5].map((i) => geser(mulai, i)).filter((d) => d < hariIni);
   const where = { mingguMulai: new Date(mulai) };
   const [users, rules, absen, ada] = await Promise.all([
     prisma.user.findMany({ where: { role: 'karyawan', aktif: true } }),
@@ -31,12 +33,14 @@ const hitungMinggu = async (mulai) => {
   for (const u of users) {
     if (manual.has(u.id)) continue;
     const mine = absen.filter((a) => a.userId === u.id);
-    const hadir = new Set(mine.map((a) => a.tanggal.toISOString().slice(0, 10)));
-    const telat = mine.filter((a) => a.status === 'telat').length;
-    const alfa = hariKerja.filter((d) => !hadir.has(d)).length;
+    const hadir = new Set(mine.filter((a) => a.status === 'hadir').map((a) => a.tanggal.toISOString().slice(0, 10)));
+    const alfaTercatat = new Set(mine.filter((a) => a.status === 'alfa').map((a) => a.tanggal.toISOString().slice(0, 10)));
+    const telat = 0;
+    const mulaiKerja = tanggalWib(u.createdAt);
+    const alfaLampau = hariLampau.filter((d) => d >= mulaiKerja && !hadir.has(d) && !alfaTercatat.has(d)).length;
+    const alfa = alfaTercatat.size + alfaLampau;
     const gaji = Number(u.gajiPokok);
-    const pct = Math.min(100, telat * persen(u, 'telat', rules) + alfa * persen(u, 'alfa', rules));
-    const potongan = Math.round((gaji * pct) / 100);
+    const potongan = Math.min(gaji, Math.round((gaji * alfa) / 6));
     const data = { gajiPokok: gaji, potongan, gajiBersih: gaji - potongan, telat, alfa };
     await prisma.payroll.upsert({
       where: { userId_mingguMulai: { userId: u.id, mingguMulai: where.mingguMulai } },
@@ -46,4 +50,4 @@ const hitungMinggu = async (mulai) => {
   }
 };
 
-module.exports = { geser, senin, mingguLalu, hitungMinggu };
+module.exports = { geser, senin, mingguLalu, mingguIni, hitungMinggu, persen };
