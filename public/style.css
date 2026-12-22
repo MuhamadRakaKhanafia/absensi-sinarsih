@@ -1,13 +1,13 @@
 :root {
-  --bg: #eef2f6;
-  --surface: #ffffff;
+  --bg: #e7f5ea;
+  --surface: rgba(255, 255, 255, 0.92);
   --ink: #0f172a;
-  --muted: #475569;
-  --line: #cbd5e1;
-  --depot: #0c3b6a;
-  --depot-soft: #e0ecff;
-  --flame: #ea580c;
-  --flame-dark: #c2410c;
+  --muted: #334155;
+  --line: #b7dfc1;
+  --depot: #14532d;
+  --depot-soft: #dcfce7;
+  --flame: #16a34a;
+  --flame-dark: #15803d;
   --melon: #15803d;
   --melon-soft: #dcfce7;
   --danger: #b91c1c;
@@ -19,14 +19,26 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 body {
+  position: relative;
   font-family: 'Bahnschrift', 'Segoe UI', Tahoma, sans-serif;
   background: var(--bg);
   color: var(--ink);
   max-width: 1040px;
+  min-height: 100vh;
   margin: 0 auto;
   padding: 20px 16px 48px;
   line-height: 1.5;
   border-top: 6px solid var(--depot);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: url('/logo-sinarsih.jpg') center center / 340px no-repeat;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: -1;
 }
 
 h1, h2 { letter-spacing: -0.02em; line-height: 1.2; margin: 0 0 12px; }
@@ -250,6 +262,7 @@ img {
 
 @media (max-width: 640px) {
   body { padding: 14px 12px 32px; }
+  body::before { background-size: 240px; }
   h1 { font-size: 1.35rem; }
   .topbar { flex-direction: column; align-items: stretch; }
   .topbar a:has(button), .topbar button { width: 100%; }
