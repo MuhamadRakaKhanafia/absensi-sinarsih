@@ -2,31 +2,31 @@ const { z } = require('zod');
 const ExcelJS = require('exceljs');
 const prisma = require('../db');
 const p = require('../services/payroll');
+const { warnaProfesi } = require('../services/laporan');
 
 const tgl = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-const minggu = (q) => {
-  const r = tgl.safeParse(q);
-  return p.senin(r.success ? r.data : p.mingguIni());
+const rentang = (q) => {
+  const defDari = p.mingguIni();
+  const defSampai = p.geser(defDari, 5);
+  const d = tgl.safeParse(q.dari);
+  const s = tgl.safeParse(q.sampai);
+  const dari = d.success ? d.data : defDari;
+  const sampai = s.success ? s.data : (d.success ? p.geser(dari, 5) : defSampai);
+  return dari <= sampai ? { dari, sampai } : { dari: sampai, sampai: dari };
 };
-const kosongBuang = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== ''));
 
 exports.halaman = async (req, res) => {
-  const m = minggu(req.query.minggu);
-  await p.hitungMinggu(m);
-  const rows = await prisma.payroll.findMany({
-    where: { mingguMulai: new Date(m) },
-    include: { user: { select: { nama: true, role: true } } },
-    orderBy: { user: { nama: 'asc' } },
-  });
+  const { dari, sampai } = rentang(req.query);
+  const rows = await p.hitungRentang(dari, sampai);
   const total = rows.reduce(
     (acc, r) => ({
-      pokok: acc.pokok + Number(r.gajiPokok),
-      potongan: acc.potongan + Number(r.potongan),
-      bersih: acc.bersih + Number(r.gajiBersih),
+      pokok: acc.pokok + r.gajiPokok,
+      potongan: acc.potongan + r.potongan,
+      bersih: acc.bersih + r.gajiBersih,
     }),
     { pokok: 0, potongan: 0, bersih: 0 }
   );
-  res.render('admin-gaji', { m, selesai: p.geser(m, 6), rows, total, user: req.user });
+  res.render('admin-gaji', { dari, sampai, rows, total, warnaProfesi, user: req.user });
 };
 
 const gp = z.object({ gaji: z.coerce.number().min(0).max(999999999) });
@@ -37,7 +37,6 @@ exports.simpanGaji = async (req, res) => {
   const u = await prisma.user.findFirst({ where: { id, role: 'karyawan', aktif: true } });
   if (!u) return res.status(404).send('Karyawan tidak ditemukan');
 
-  const m = minggu(req.body.minggu);
   const baru = Math.round(v.data.gaji);
   await prisma.$transaction([
     prisma.user.update({ where: { id }, data: { gajiPokok: baru } }),
@@ -45,63 +44,36 @@ exports.simpanGaji = async (req, res) => {
       data: { userId: req.user.id, aksi: 'ubah_gaji_mingguan', detail: { karyawanId: id, lama: Number(u.gajiPokok), baru } },
     }),
   ]);
-  await p.hitungMinggu(m);
-  res.redirect('/admin/gaji?minggu=' + m);
-};
-
-const rl = z.object({
-  jenis: z.enum(['telat', 'alfa']),
-  persen: z.coerce.number().min(0).max(100),
-  role: z.enum(['karyawan']).optional(),
-  userId: z.coerce.number().int().positive().optional(),
-});
-exports.aturan = async (req, res) => {
-  const v = rl.safeParse(kosongBuang(req.body));
-  if (!v.success) return res.status(400).send('Input tidak valid');
-  const { persen, ...kunci } = v.data;
-  const key = { jenis: kunci.jenis, role: kunci.role ?? null, userId: kunci.userId ?? null };
-  const ada = await prisma.payrollRule.findFirst({ where: key });
-  if (ada) await prisma.payrollRule.update({ where: { id: ada.id }, data: { persen } });
-  else await prisma.payrollRule.create({ data: { ...key, persen } });
-  const m = minggu(req.body.minggu);
-  await prisma.auditLog.create({
-    data: { userId: req.user.id, aksi: 'set_aturan', detail: { ...key, persen } },
-  });
-  await p.hitungMinggu(m);
-  res.redirect('/admin/gaji?minggu=' + m);
+  const { dari, sampai } = rentang(req.body);
+  res.redirect(`/admin/gaji?dari=${dari}&sampai=${sampai}`);
 };
 
 exports.ekspor = async (req, res) => {
-  const m = minggu(req.query.minggu);
-  await p.hitungMinggu(m);
-  const rows = await prisma.payroll.findMany({
-    where: { mingguMulai: new Date(m) },
-    include: { user: { select: { nama: true } } },
-    orderBy: { user: { nama: 'asc' } },
-  });
+  const { dari, sampai } = rentang(req.query);
+  const rows = await p.hitungRentang(dari, sampai);
 
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet('Gaji Mingguan');
   ws.columns = [
     { header: 'No', key: 'no', width: 6 },
     { header: 'Nama', key: 'nama', width: 24 },
-    { header: 'Gaji Pokok', key: 'pokok', width: 16 },
-    { header: 'Telat', key: 'telat', width: 8 },
-    { header: 'Alfa', key: 'alfa', width: 8 },
-    { header: 'Potongan', key: 'potongan', width: 16 },
+    { header: 'Profesi', key: 'profesi', width: 18 },
+    { header: 'Gaji Mingguan', key: 'pokok', width: 16 },
+    { header: 'Alfa (Hari)', key: 'alfa', width: 12 },
+    { header: 'Potongan / Hari', key: 'perHari', width: 16 },
+    { header: 'Total Potongan', key: 'potongan', width: 16 },
     { header: 'Gaji Bersih', key: 'bersih', width: 16 },
-    { header: 'Keterangan', key: 'ket', width: 12 },
   ];
   rows.forEach((r, i) =>
     ws.addRow({
       no: i + 1,
-      nama: r.user.nama,
-      pokok: Number(r.gajiPokok),
-      telat: r.telat,
+      nama: r.nama,
+      profesi: r.profesi,
+      pokok: r.gajiPokok,
       alfa: r.alfa,
-      potongan: Number(r.potongan),
-      bersih: Number(r.gajiBersih),
-      ket: r.manual ? 'Manual' : 'Otomatis',
+      perHari: r.perHari,
+      potongan: r.potongan,
+      bersih: r.gajiBersih,
     })
   );
 
@@ -117,7 +89,7 @@ exports.ekspor = async (req, res) => {
   );
 
   res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-  res.setHeader('Content-Disposition', `attachment; filename="gaji_${m}.xlsx"`);
+  res.setHeader('Content-Disposition', `attachment; filename="gaji_${dari}_${sampai}.xlsx"`);
   await wb.xlsx.write(res);
   res.end();
 };

@@ -25,23 +25,27 @@
     <button>Filter</button>
     <button type="submit" formaction="/admin/absensi/export">Ekspor Excel</button>
   </form>
+  <div class="table-wrap">
   <table>
     <thead><tr><th>Nama</th><th>Profesi</th><th>Role</th><th>Tanggal</th><th>Jam (WIB)</th><th>Status</th><th>Lokasi</th></tr></thead>
     <tbody id="rows">
-      <% if (!rows.length) { %><tr><td colspan="7">Belum ada data.</td></tr><% } %>
+      <% if (!rows.length) { %>
+        <tr><td colspan="7">Belum ada data.</td></tr>
+      <% } %>
       <% rows.forEach(r => { %>
         <tr>
-          <td><%= r.user.nama %></td>
-          <td><%= r.user.profesi || '-' %></td>
-          <td><%= r.user.role %></td>
-          <td><%= l.hari(r.tanggal) %>, <%= l.tanggal(r.tanggal) %></td>
-          <td><%= l.jam(r.jamMasuk) %></td>
-          <td><span class="badge badge-<%= r.status %>"><%= r.status %></span></td>
-          <td><% if (r.status === 'alfa') { %>-<% } else { %><a href="https://www.google.com/maps?q=<%= r.lat %>,<%= r.lng %>" target="_blank" rel="noopener"><%= r.lat %>, <%= r.lng %></a><% } %></td>
+          <td><%= r.nama %></td>
+          <td><% if (r.profesi === '-') { %>-<% } else { %><span class="badge badge-<%= r.profesiWarna %>"><%= r.profesi %></span><% } %></td>
+          <td><span class="badge badge-<%= r.role %>"><%= r.role %></span></td>
+          <td><%= r.hari %>, <%= r.tanggal %></td>
+          <td><%= r.jam %></td>
+          <td><% if (r.status === '-') { %>-<% } else { %><span class="badge badge-<%= r.status %>"><%= r.status %></span><% } %></td>
+          <td><% if (r.status !== 'hadir') { %>-<% } else { %><a href="https://www.google.com/maps?q=<%= r.lat %>,<%= r.lng %>" target="_blank" rel="noopener"><%= r.lat %>, <%= r.lng %></a><% } %></td>
         </tr>
       <% }) %>
     </tbody>
   </table>
+  </div>
   <div class="back-bar"><a href="/dashboard"><button type="button" class="btn-secondary">&larr; Kembali</button></a></div>
   <script src="/socket.io/socket.io.js"></script>
   <script src="/admin-absensi.js"></script>

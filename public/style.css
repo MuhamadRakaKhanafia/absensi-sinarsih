@@ -168,7 +168,21 @@ button.btn-secondary:hover { background: var(--depot-soft); color: var(--depot);
 .badge-hadir { background: var(--melon-soft); color: var(--melon); }
 .badge-telat { background: var(--warn-soft); color: var(--flame-dark); }
 .badge-alfa { background: var(--danger-soft); color: var(--danger); }
-.badge-role { background: var(--depot-soft); color: var(--depot); }
+.badge-role, .badge-karyawan { background: var(--depot-soft); color: var(--depot); }
+.badge-admin { background: var(--warn-soft); color: var(--flame-dark); }
+.badge-subadmin { background: var(--melon-soft); color: var(--melon); }
+.badge-p0 { background: #dbeafe; color: #1e40af; }
+.badge-p1 { background: #ffedd5; color: #9a3412; }
+.badge-p2 { background: #dcfce7; color: #166534; }
+.badge-p3 { background: #fef3c7; color: #92400e; }
+.badge-p4 { background: #ccfbf1; color: #115e59; }
+.badge-p5 { background: #f3e8ff; color: #6b21a8; }
+.badge-p6 { background: #fce7f3; color: #9d174d; }
+.badge-p7 { background: #e0e7ff; color: #3730a3; }
+
+.table-wrap { max-height: 62vh; overflow: auto; border: 1px solid var(--line); margin-top: 12px; background: var(--surface); }
+.table-wrap table { margin-top: 0; border: 0; }
+.table-wrap thead th { position: sticky; top: 0; z-index: 1; }
 
 table {
   width: 100%;
